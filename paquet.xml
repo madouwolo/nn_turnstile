@@ -1,0 +1,16 @@
+<paquet
+	prefix="nnturnstile"
+	categorie="communication"
+	version="1.0.0"
+	etat="test"
+	compatibilite="[4.2.0;4.4.*]"
+	logo=""
+>
+	<nom>Cloudflare Turnstile pour les commentaires</nom>
+	<!-- Vérification anti-robot Cloudflare Turnstile, côté serveur, sur le formulaire de forum (commentaires). -->
+	<auteur>Notre Nation</auteur>
+	<licence>GNU/GPL</licence>
+	<necessite nom="forum" compatibilite="[2.0.0;]" />
+	<pipeline nom="formulaire_fond" inclure="nnturnstile_pipelines.php" />
+	<pipeline nom="formulaire_verifier" inclure="nnturnstile_pipelines.php" />
+</paquet>
