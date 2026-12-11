@@ -33,7 +33,16 @@ function nnturnstile_formulaire_fond($flux) {
 	}
 	$widget = '<div class="cf-turnstile" data-sitekey="' . attribut_html(nnturnstile_cle('NN_TURNSTILE_SITEKEY'))
 		. '" data-action="commentaire" data-language="fr" data-theme="auto"></div>';
-	$script = '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
+	// Rendu explicite : le formulaire SPIP se redessine en ajax (après une erreur, par exemple) et le widget
+	// doit alors être affiché de nouveau. Ce script est rejoué à chaque fois ; l'API Cloudflare n'est chargée qu'une fois.
+	$script = '<script>(function(){'
+		. 'function r(){if(!window.turnstile){return;}'
+		. 'document.querySelectorAll(".cf-turnstile:not([data-nn-rendu])").forEach(function(e){e.setAttribute("data-nn-rendu","");window.turnstile.render(e);});}'
+		. 'window.nnTurnstileRendre=r;'
+		. 'if(window.turnstile){r();}'
+		. 'else if(!document.getElementById("nn-turnstile-api")){var s=document.createElement("script");s.id="nn-turnstile-api";'
+		. 's.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nnTurnstileRendre";s.async=true;document.head.appendChild(s);}'
+		. '})();</script>';
 	// un widget par <form> : avant ses boutons, sinon juste avant sa fermeture (formulaire de prévisualisation)
 	$n = 0;
 	$html = preg_replace_callback('#<form\b.*?</form>#s', function ($m) use ($widget, &$n) {
